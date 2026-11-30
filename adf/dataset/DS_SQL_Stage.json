@@ -1,0 +1,10 @@
+{
+    "name": "DS_SQL_Stage",
+    "properties": {
+        "linkedServiceName": { "referenceName": "LS_SQL_Audit", "type": "LinkedServiceReference" },
+        "annotations": [],
+        "type": "AzureSqlTable",
+        "schema": [],
+        "typeProperties": { "schema": "dbo", "table": "DataverseAudit_Stage" }
+    }
+}

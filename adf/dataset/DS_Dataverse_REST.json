@@ -1,0 +1,11 @@
+{
+    "name": "DS_Dataverse_REST",
+    "properties": {
+        "linkedServiceName": { "referenceName": "LS_Dataverse_REST", "type": "LinkedServiceReference" },
+        "parameters": { "relUrl": { "type": "string" } },
+        "annotations": [],
+        "type": "RestResource",
+        "typeProperties": { "relativeUrl": { "value": "@dataset().relUrl", "type": "Expression" } },
+        "schema": []
+    }
+}

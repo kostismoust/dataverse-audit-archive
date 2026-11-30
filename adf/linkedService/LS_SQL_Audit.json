@@ -1,0 +1,14 @@
+{
+    "name": "LS_SQL_Audit",
+    "properties": {
+        "type": "AzureSqlDatabase",
+        "typeProperties": {
+            "server": "<SQL_SERVER>.database.windows.net",
+            "database": "<SQL_DATABASE>",
+            "encrypt": "mandatory",
+            "trustServerCertificate": false,
+            "authenticationType": "SystemAssignedManagedIdentity"
+        },
+        "annotations": []
+    }
+}

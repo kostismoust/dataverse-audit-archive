@@ -1,0 +1,14 @@
+{
+    "name": "TR_Audit_Hourly",
+    "properties": {
+        "annotations": [],
+        "runtimeState": "Started",
+        "pipelines": [
+            { "pipelineReference": { "referenceName": "PL_Dataverse_Audit_Sync", "type": "PipelineReference" } }
+        ],
+        "type": "ScheduleTrigger",
+        "typeProperties": {
+            "recurrence": { "frequency": "Hour", "interval": 1, "startTime": "2026-01-01T00:00:00Z", "timeZone": "UTC" }
+        }
+    }
+}

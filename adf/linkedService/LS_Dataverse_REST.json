@@ -1,0 +1,20 @@
+{
+    "name": "LS_Dataverse_REST",
+    "properties": {
+        "type": "RestService",
+        "typeProperties": {
+            "url": "https://<ORG>.crm4.dynamics.com",
+            "enableServerCertificateValidation": true,
+            "authenticationType": "AadServicePrincipal",
+            "servicePrincipalId": "<APP_CLIENT_ID>",
+            "servicePrincipalKey": {
+                "type": "AzureKeyVaultSecret",
+                "store": { "referenceName": "LS_KeyVault", "type": "LinkedServiceReference" },
+                "secretName": "<SECRET_NAME>"
+            },
+            "tenant": "<TENANT_ID>",
+            "aadResourceId": "https://<ORG>.crm4.dynamics.com"
+        },
+        "annotations": []
+    }
+}

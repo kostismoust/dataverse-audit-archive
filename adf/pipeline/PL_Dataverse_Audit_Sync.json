@@ -1,0 +1,90 @@
+{
+    "name": "PL_Dataverse_Audit_Sync",
+    "properties": {
+        "activities": [
+            {
+                "name": "Lookup_Watermark",
+                "type": "Lookup",
+                "dependsOn": [],
+                "policy": { "timeout": "0.12:00:00", "retry": 0, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+                "userProperties": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "AzureSqlSource",
+                        "sqlReaderStoredProcedureName": "[dbo].[usp_GetAuditWatermark]",
+                        "queryTimeout": "02:00:00",
+                        "partitionOption": "None"
+                    },
+                    "dataset": { "referenceName": "DS_SQL_Stage", "type": "DatasetReference" },
+                    "firstRowOnly": true
+                }
+            },
+            {
+                "name": "Copy_Audit_To_Stage",
+                "type": "Copy",
+                "dependsOn": [ { "activity": "Lookup_Watermark", "dependencyConditions": [ "Succeeded" ] } ],
+                "policy": { "timeout": "0.12:00:00", "retry": 1, "retryIntervalInSeconds": 60, "secureOutput": false, "secureInput": false },
+                "userProperties": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "RestSource",
+                        "httpRequestTimeout": "00:05:00",
+                        "requestInterval": "00.00:00:00.010",
+                        "requestMethod": "GET",
+                        "additionalHeaders": { "Accept": "application/json" },
+                        "paginationRules": { "AbsoluteUrl": "$['@odata.nextLink']" }
+                    },
+                    "sink": {
+                        "type": "AzureSqlSink",
+                        "preCopyScript": "TRUNCATE TABLE dbo.DataverseAudit_Stage",
+                        "writeBehavior": "insert",
+                        "sqlWriterUseTableLock": false,
+                        "disableMetricsCollection": false
+                    },
+                    "enableStaging": false,
+                    "translator": {
+                        "type": "TabularTranslator",
+                        "mappings": [
+                            { "source": { "path": "['auditid']" },              "sink": { "name": "auditid",            "type": "String" } },
+                            { "source": { "path": "['createdon']" },            "sink": { "name": "createdon",          "type": "String" } },
+                            { "source": { "path": "['operation']" },            "sink": { "name": "operation",          "type": "Int32" } },
+                            { "source": { "path": "['action']" },               "sink": { "name": "action",             "type": "Int32" } },
+                            { "source": { "path": "['objecttypecode']" },       "sink": { "name": "objecttypecode",     "type": "String" } },
+                            { "source": { "path": "['_objectid_value']" },      "sink": { "name": "objectid",           "type": "String" } },
+                            { "source": { "path": "['_userid_value']" },        "sink": { "name": "userid",             "type": "String" } },
+                            { "source": { "path": "['_callinguserid_value']" }, "sink": { "name": "callinguserid",      "type": "String" } },
+                            { "source": { "path": "['transactionid']" },        "sink": { "name": "transactionid",      "type": "String" } },
+                            { "source": { "path": "['attributemask']" },        "sink": { "name": "attributemask",      "type": "String" } },
+                            { "source": { "path": "['changedata']" },           "sink": { "name": "changedata",         "type": "String" } },
+                            { "source": { "path": "['useradditionalinfo']" },   "sink": { "name": "useradditionalinfo", "type": "String" } }
+                        ],
+                        "collectionReference": "$['value']"
+                    }
+                },
+                "inputs": [
+                    {
+                        "referenceName": "DS_Dataverse_REST",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "relUrl": {
+                                "value": "@concat('/api/data/v9.2/audits?$select=auditid,createdon,operation,action,objecttypecode,_objectid_value,_userid_value,_callinguserid_value,transactionid,attributemask,changedata,useradditionalinfo&$filter=createdon ge ', formatDateTime(activity('Lookup_Watermark').output.firstRow.WatermarkFrom,'yyyy-MM-ddTHH:mm:ssZ'), '&$orderby=createdon asc')",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ],
+                "outputs": [ { "referenceName": "DS_SQL_Stage", "type": "DatasetReference" } ]
+            },
+            {
+                "name": "SP_Merge",
+                "type": "SqlServerStoredProcedure",
+                "dependsOn": [ { "activity": "Copy_Audit_To_Stage", "dependencyConditions": [ "Succeeded" ] } ],
+                "policy": { "timeout": "0.12:00:00", "retry": 0, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+                "userProperties": [],
+                "typeProperties": { "storedProcedureName": "[dbo].[usp_MergeDataverseAudit]" },
+                "linkedServiceName": { "referenceName": "LS_SQL_Audit", "type": "LinkedServiceReference" }
+            }
+        ],
+        "annotations": []
+    }
+}
